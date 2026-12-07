@@ -12,12 +12,13 @@ main{max-width:850px;margin:auto;padding:16px 14px 90px}.hero{border:1px solid #
 h1{font-size:25px;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
 button,.btn{border:1px solid #6d5838;background:var(--gold);color:#17120b;padding:11px 14px;border-radius:12px;font-weight:750;cursor:pointer}
 button.secondary{background:var(--panel2);color:var(--cream);border-color:#494034}
+button:disabled{opacity:.55;cursor:wait}
 input[type=file]{display:none}.upload{display:flex;gap:14px;align-items:center;margin-top:15px}.preview{width:92px;height:112px;object-fit:cover;border-radius:12px;background:#332e27;border:1px solid #574b3b}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.option{background:var(--panel);border:1px solid #39332a;color:var(--cream);text-align:left;min-height:65px}.option small{display:block;color:var(--muted);font-weight:400;margin-top:4px}.option.selected{border:2px solid var(--gold);background:#342b1e}
 .row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.pill{font-size:12px;color:var(--gold);border:1px solid #55452e;border-radius:30px;padding:6px 10px}
 select{background:var(--panel);color:var(--cream);border:1px solid #55452e;border-radius:10px;padding:10px;width:100%}
 .summary{background:var(--panel);border:1px solid #39332a;padding:13px;border-radius:14px;line-height:1.7;font-size:13px;color:var(--muted)}
-#result{width:100%;max-height:520px;object-fit:contain;border-radius:14px;background:#24211c;margin-top:12px}
+#result{width:100%;max-height:620px;object-fit:contain;border-radius:14px;background:#24211c;margin-top:12px}
 .notice{background:#282116;border:1px solid #65502e;color:#e6d3af;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin-top:12px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#171512;border-top:1px solid #393127;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:4}
 nav a{color:var(--muted);text-decoration:none;font-size:12px;text-align:center}nav a b{display:block;color:var(--gold);font-size:17px}
@@ -31,17 +32,19 @@ section{scroll-margin-top:110px}.galleryitem{width:100%;border-radius:12px;margi
 <section id="home" class="hero">
  <span class="pill">PERSONAL CREATOR STUDIO</span><h1>Create your next fashion look</h1>
  <div class="muted">Upload a reference photo, choose styling ideas and build a complete look brief.</div>
- <div class="upload"><img id="avatar" class="preview" alt="Influencer preview"><div><label class="btn" for="photo">＋ Upload Samira photo</label><input id="photo" type="file" accept="image/*"><p class="muted">Photo stays in this browser for this session.</p><button class="secondary" id="clearPhoto">Remove photo</button></div></div>
+ <div class="upload"><img id="avatar" class="preview" alt="Influencer preview"><div><label class="btn" for="photo">＋ Upload Samira photo</label><input id="photo" type="file" accept="image/*"><p class="muted">The selected photo is sent to the image service only when you tap Generate.</p><button class="secondary" id="clearPhoto">Remove photo</button></div></div>
 </section>
 <section id="style"><h2>Build your look</h2><div class="muted">Choose one option in each category. Tap again to unselect.</div><div id="catalogue"></div></section>
 <section id="review"><h2>Your styling brief</h2><div id="summary" class="summary">Choose styling options to build your brief.</div>
  <div class="row" style="margin-top:12px"><button id="copy">Copy styling brief</button><button class="secondary" id="reset">Reset selections</button></div>
- <div class="notice"><b>Image generation is not connected yet.</b> This free starter app currently creates your styling brief and previews your uploaded photo. It does not pretend to generate an AI-edited image. We will add a genuinely free, available image-editing backend only after checking its current limits.</div>
+ <div style="margin-top:14px"><button id="generate" style="width:100%">✨ Generate Samira image</button><p id="status" class="muted" role="status">Choose your look and upload a photo before generating.</p><img id="result" hidden alt="AI-edited Samira result"></div>
+ <div class="notice"><b>Image editing is connected to a limited free-tier AI service.</b> Each generation uses your Cloudflare Workers AI allowance. It is not unlimited; if the daily allowance is exhausted, wait for it to reset. The model may change details and cannot guarantee exact identity preservation.</div>
 </section>
-<section id="gallery"><h2>My workspace</h2><div class="muted">Your uploaded reference appears here during this session. This starter version does not upload your photo to a server.</div><div id="galleryArea" class="summary">No photo uploaded yet.</div></section>
+<section id="gallery"><h2>My workspace</h2><div class="muted">Your uploaded reference appears here during this session. Generated results are shown above and can be saved from your browser.</div><div id="galleryArea" class="summary">No photo uploaded yet.</div></section>
 </main>
 <nav><a href="#home"><b>⌂</b>Home</a><a href="#style"><b>✦</b>Styling</a><a href="#review"><b>＋</b>Review</a><a href="#gallery"><b>▧</b>Gallery</a></nav>
 <script>
+const WORKER_URL="https://amira-ai-backend.maahe7151.workers.dev";
 const groups=[
 ["Outfit",["Designer saree","Chiffon saree","Silk saree","Evening gown","Maxi dress","Midi dress","Mini dress","Bodycon dress","Shirt and jeans","Crop top and trousers","Co-ord set","Lehenga","Anarkali suit","Jumpsuit","Blazer outfit","Casual streetwear","Denim look","Indo-western"]],
 ["Hairstyle",["Long straight hair","Side-parted waves","Middle-parted waves","Loose curls","High ponytail","Low ponytail","Messy bun","Sleek bun","Claw-clip updo","Half-up hairstyle","Side braid","Fishtail braid"]],
@@ -56,9 +59,35 @@ const chosen={};const cat=document.getElementById("catalogue");
 groups.forEach(([name,items])=>{const wrap=document.createElement("div");wrap.innerHTML=`<h2>${name}</h2><div class="grid"></div>`;const grid=wrap.querySelector(".grid");items.forEach(item=>{const b=document.createElement("button");b.className="option";b.innerHTML=`${item}<small>Tap to select</small>`;b.onclick=()=>{if(chosen[name]===item)delete chosen[name];else chosen[name]=item;render()};b.dataset.group=name;b.dataset.item=item;grid.appendChild(b)});cat.appendChild(wrap)});
 function render(){document.querySelectorAll(".option").forEach(b=>{let yes=chosen[b.dataset.group]===b.dataset.item;b.classList.toggle("selected",yes);b.querySelector("small").textContent=yes?"✓ Selected":"Tap to select"});const text=Object.keys(chosen).length?Object.entries(chosen).map(([k,v])=>k+": "+v).join("\n"):"Choose styling options to build your brief.";document.getElementById("summary").style.whiteSpace="pre-line";document.getElementById("summary").textContent=text}
 let photoURL=null;const input=document.getElementById("photo");
-input.onchange=()=>{const f=input.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Please choose an image.");return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(f);document.getElementById("avatar").src=photoURL;document.getElementById("galleryArea").innerHTML="Reference photo selected: "+f.name+"<br>Image preview is shown above.";};
-document.getElementById("clearPhoto").onclick=()=>{if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;input.value="";document.getElementById("avatar").removeAttribute("src");document.getElementById("galleryArea").textContent="No photo uploaded yet."};
+input.onchange=()=>{const f=input.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Please choose an image.");return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(f);document.getElementById("avatar").src=photoURL;document.getElementById("galleryArea").textContent="Reference photo selected: "+f.name};
+document.getElementById("clearPhoto").onclick=()=>{if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;input.value="";document.getElementById("avatar").removeAttribute("src");document.getElementById("galleryArea").textContent="No photo uploaded yet.";document.getElementById("result").hidden=true;document.getElementById("result").removeAttribute("src")};
 document.getElementById("copy").onclick=async()=>{const t=Object.entries(chosen).map(([k,v])=>k+": "+v).join("\n");if(!t){alert("Select some styling options first.");return}try{await navigator.clipboard.writeText("SAMIRA AI STYLING BRIEF\n"+t);alert("Styling brief copied!")}catch(e){alert(t)}};
-document.getElementById("reset").onclick=()=>{Object.keys(chosen).forEach(k=>delete chosen[k]);render()};render();
+document.getElementById("reset").onclick=()=>{Object.keys(chosen).forEach(k=>delete chosen[k]);render()};
+async function resizeForModel(file){
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,511/Math.max(bitmap.width,bitmap.height));
+  const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  canvas.getContext("2d").drawImage(bitmap,0,0,w,h);bitmap.close();
+  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not prepare the photo.")),"image/jpeg",0.88));
+}
+document.getElementById("generate").onclick=async()=>{
+ const status=document.getElementById("status"),button=document.getElementById("generate"),file=input.files[0];
+ if(!file){status.textContent="Please upload Samira's photo first.";return}
+ if(!Object.keys(chosen).length){status.textContent="Please select at least one styling option.";return}
+ button.disabled=true;status.textContent="Preparing photo and sending your request…";
+ try{
+  const smallPhoto=await resizeForModel(file);
+  const styling=Object.entries(chosen).map(([k,v])=>`${k}: ${v}`).join("\n");
+  const prompt=`Edit the person in the reference photo according to these styling choices:\n${styling}\nKeep the same person recognizable and preserve their natural face, skin tone, body proportions and age appearance. Make a realistic photographic fashion image with natural lighting, believable fabric and anatomy. Do not add tattoos, text, logos or extra people. Treat the uploaded photo as the identity and composition reference.`;
+  const form=new FormData();form.append("photo",smallPhoto,"reference.jpg");form.append("prompt",prompt);
+  const response=await fetch(WORKER_URL,{method:"POST",body:form});
+  if(!response.ok){let message="Image generation failed.";try{const info=await response.json();message=info.error||message}catch{}throw new Error(message)}
+  const blob=await response.blob();if(!blob.type.startsWith("image/"))throw new Error("The service did not return an image.");
+  const url=URL.createObjectURL(blob);const result=document.getElementById("result");result.src=url;result.hidden=false;status.textContent="Image generated. You can long-press the image to save it.";
+ }catch(error){status.textContent="Error: "+error.message}
+ finally{button.disabled=false}
+};
+render();
 </script>
 </body></html>
