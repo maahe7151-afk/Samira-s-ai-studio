@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171512"><title>Samira AI Studio</title>
+<style>
+:root{--bg:#100f0d;--panel:#1c1a17;--panel2:#26221d;--gold:#d7b477;--cream:#f4eee3;--muted:#b7ab98}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#262018,#11100e);border-bottom:1px solid #393127;position:sticky;top:0;z-index:3}
+.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:800}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+main{max-width:850px;margin:auto;padding:16px 14px 90px}.hero{border:1px solid #51432f;border-radius:20px;padding:18px;background:linear-gradient(135deg,#292219,#191714)}
+h1{font-size:25px;margin:4px 0 8px}h2{font-size:18px;margin:22px 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+button,.btn{border:1px solid #6d5838;background:var(--gold);color:#17120b;padding:11px 14px;border-radius:12px;font-weight:750;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--cream);border-color:#494034}
+input[type=file]{display:none}.upload{display:flex;gap:14px;align-items:center;margin-top:15px}.preview{width:92px;height:112px;object-fit:cover;border-radius:12px;background:#332e27;border:1px solid #574b3b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.option{background:var(--panel);border:1px solid #39332a;color:var(--cream);text-align:left;min-height:65px}.option small{display:block;color:var(--muted);font-weight:400;margin-top:4px}.option.selected{border:2px solid var(--gold);background:#342b1e}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.pill{font-size:12px;color:var(--gold);border:1px solid #55452e;border-radius:30px;padding:6px 10px}
+select{background:var(--panel);color:var(--cream);border:1px solid #55452e;border-radius:10px;padding:10px;width:100%}
+.summary{background:var(--panel);border:1px solid #39332a;padding:13px;border-radius:14px;line-height:1.7;font-size:13px;color:var(--muted)}
+#result{width:100%;max-height:520px;object-fit:contain;border-radius:14px;background:#24211c;margin-top:12px}
+.notice{background:#282116;border:1px solid #65502e;color:#e6d3af;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin-top:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171512;border-top:1px solid #393127;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:4}
+nav a{color:var(--muted);text-decoration:none;font-size:12px;text-align:center}nav a b{display:block;color:var(--gold);font-size:17px}
+section{scroll-margin-top:110px}.galleryitem{width:100%;border-radius:12px;margin:7px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}main{padding-top:24px}.hero{padding:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SAMIRA AI STUDIO</div><div class="sub">Your personal fashion styling workspace</div></header>
+<main>
+<section id="home" class="hero">
+ <span class="pill">PERSONAL CREATOR STUDIO</span><h1>Create your next fashion look</h1>
+ <div class="muted">Upload a reference photo, choose styling ideas and build a complete look brief.</div>
+ <div class="upload"><img id="avatar" class="preview" alt="Influencer preview"><div><label class="btn" for="photo">＋ Upload Samira photo</label><input id="photo" type="file" accept="image/*"><p class="muted">Photo stays in this browser for this session.</p><button class="secondary" id="clearPhoto">Remove photo</button></div></div>
+</section>
+<section id="style"><h2>Build your look</h2><div class="muted">Choose one option in each category. Tap again to unselect.</div><div id="catalogue"></div></section>
+<section id="review"><h2>Your styling brief</h2><div id="summary" class="summary">Choose styling options to build your brief.</div>
+ <div class="row" style="margin-top:12px"><button id="copy">Copy styling brief</button><button class="secondary" id="reset">Reset selections</button></div>
+ <div class="notice"><b>Image generation is not connected yet.</b> This free starter app currently creates your styling brief and previews your uploaded photo. It does not pretend to generate an AI-edited image. We will add a genuinely free, available image-editing backend only after checking its current limits.</div>
+</section>
+<section id="gallery"><h2>My workspace</h2><div class="muted">Your uploaded reference appears here during this session. This starter version does not upload your photo to a server.</div><div id="galleryArea" class="summary">No photo uploaded yet.</div></section>
+</main>
+<nav><a href="#home"><b>⌂</b>Home</a><a href="#style"><b>✦</b>Styling</a><a href="#review"><b>＋</b>Review</a><a href="#gallery"><b>▧</b>Gallery</a></nav>
+<script>
+const groups=[
+["Outfit",["Designer saree","Chiffon saree","Silk saree","Evening gown","Maxi dress","Midi dress","Mini dress","Bodycon dress","Shirt and jeans","Crop top and trousers","Co-ord set","Lehenga","Anarkali suit","Jumpsuit","Blazer outfit","Casual streetwear","Denim look","Indo-western"]],
+["Hairstyle",["Long straight hair","Side-parted waves","Middle-parted waves","Loose curls","High ponytail","Low ponytail","Messy bun","Sleek bun","Claw-clip updo","Half-up hairstyle","Side braid","Fishtail braid"]],
+["Makeup",["Natural makeup","Soft glam","Full glam","Matte makeup","Dewy makeup","Smokey eyes","Winged eyeliner","Nude lipstick","Red lipstick","Rose-pink lipstick","Brown lipstick","Glossy lips"]],
+["Jewellery",["Gold hoops","Silver hoops","Diamond studs","Jhumkas","Drop earrings","Statement earrings","Delicate necklace","Layered chains","Choker","Bracelets","Bangles","Rings","No jewellery"]],
+["Footwear",["Stiletto heels","Pointed heels","Block heels","Platform heels","Ankle boots","Knee-high boots","White sneakers","Sandals","Ballet flats"]],
+["Pose",["Standing editorial pose","Walking towards camera","Walking candid","Sitting on stairs","Sitting on a chair","Leaning on railing","Mirror selfie","Looking over shoulder","Adjusting hair","Adjusting heels","Hands on waist","Side-profile portrait","Three-quarter pose"]],
+["Location",["Luxury hotel lobby","Modern cafe","Shopping mall","City street","Beach promenade","Rooftop restaurant","Stone staircase","Office building","Parking structure","Resort garden","Boutique interior","Apartment balcony"]],
+["Camera & light",["Close-up portrait","Medium shot","Full-body shot","Wide environmental shot","Front angle","Side angle","Golden-hour light","Natural daylight","Indoor warm light","Direct smartphone flash"]]
+];
+const chosen={};const cat=document.getElementById("catalogue");
+groups.forEach(([name,items])=>{const wrap=document.createElement("div");wrap.innerHTML=`<h2>${name}</h2><div class="grid"></div>`;const grid=wrap.querySelector(".grid");items.forEach(item=>{const b=document.createElement("button");b.className="option";b.innerHTML=`${item}<small>Tap to select</small>`;b.onclick=()=>{if(chosen[name]===item)delete chosen[name];else chosen[name]=item;render()};b.dataset.group=name;b.dataset.item=item;grid.appendChild(b)});cat.appendChild(wrap)});
+function render(){document.querySelectorAll(".option").forEach(b=>{let yes=chosen[b.dataset.group]===b.dataset.item;b.classList.toggle("selected",yes);b.querySelector("small").textContent=yes?"✓ Selected":"Tap to select"});const text=Object.keys(chosen).length?Object.entries(chosen).map(([k,v])=>k+": "+v).join("\n"):"Choose styling options to build your brief.";document.getElementById("summary").style.whiteSpace="pre-line";document.getElementById("summary").textContent=text}
+let photoURL=null;const input=document.getElementById("photo");
+input.onchange=()=>{const f=input.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Please choose an image.");return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(f);document.getElementById("avatar").src=photoURL;document.getElementById("galleryArea").innerHTML="Reference photo selected: "+f.name+"<br>Image preview is shown above.";};
+document.getElementById("clearPhoto").onclick=()=>{if(photoURL)URL.revokeObjectURL(photoURL);photoURL=null;input.value="";document.getElementById("avatar").removeAttribute("src");document.getElementById("galleryArea").textContent="No photo uploaded yet."};
+document.getElementById("copy").onclick=async()=>{const t=Object.entries(chosen).map(([k,v])=>k+": "+v).join("\n");if(!t){alert("Select some styling options first.");return}try{await navigator.clipboard.writeText("SAMIRA AI STYLING BRIEF\n"+t);alert("Styling brief copied!")}catch(e){alert(t)}};
+document.getElementById("reset").onclick=()=>{Object.keys(chosen).forEach(k=>delete chosen[k]);render()};render();
+</script>
+</body></html>
